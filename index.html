@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>留言板</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; margin: 0; padding: 24px; color: #222; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 16px; }
+  .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 20px; }
+  textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; font-family: inherit; margin-bottom: 10px; min-height: 90px; resize: vertical; }
+  button { background: #24292f; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .msg { border-bottom: 1px solid #eee; padding: 12px 0; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+  .msg:last-child { border-bottom: none; }
+  .empty { color: #999; font-size: 14px; text-align: center; padding: 20px 0; }
+  .status { font-size: 13px; color: #888; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>留言板</h1>
+
+  <div class="card">
+    <textarea id="content" maxlength="500" placeholder="写点什么……"></textarea>
+    <button id="submit">提交留言</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <div id="list"><div class="empty">加载中……</div></div>
+  </div>
+</div>
+
+<script>
+const WORKER_URL = 'https://fengpwner.mwfol.dpdns.org';
+
+const listEl = document.getElementById('list');
+const statusEl = document.getElementById('status');
+const submitBtn = document.getElementById('submit');
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function loadMessages() {
+  try {
+    const res = await fetch(WORKER_URL + '/messages');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+    if (!lines.length) {
+      listEl.innerHTML = '<div class="empty">还没有留言，来写第一条吧。</div>';
+      return;
+    }
+    listEl.innerHTML = lines.slice().reverse().map(l => `<div class="msg">${escapeHtml(l)}</div>`).join('');
+  } catch (e) {
+    listEl.innerHTML = '<div class="empty">加载失败：' + escapeHtml(e.message) + '</div>';
+  }
+}
+
+async function submitMessage() {
+  const content = document.getElementById('content').value.trim();
+  if (!content) { statusEl.textContent = '留言内容不能为空。'; return; }
+
+  const line = content.replace(/\r?\n/g, ' ');
+
+  submitBtn.disabled = true;
+  statusEl.textContent = '提交中……';
+  try {
+    const res = await fetch(WORKER_URL + '/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ line })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    document.getElementById('content').value = '';
+    statusEl.textContent = '提交成功。';
+    await loadMessages();
+  } catch (e) {
+    statusEl.textContent = '提交失败：' + e.message;
+  } finally {
+    submitBtn.disabled = false;
+    setTimeout(() => { statusEl.textContent = ''; }, 3000);
+  }
+}
+
+submitBtn.addEventListener('click', submitMessage);
+loadMessages();
+</script>
+</body>
+</html>
