@@ -2,222 +2,187 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Message Board</title>
 <style>
-  :root {
-    --bg: #f0f2f5;
-    --card: #ffffff;
-    --text: #1a1a2e;
-    --muted: #8b8b9e;
-    --accent: #4f46e5;
-    --accent-hover: #4338ca;
-    --border: #e5e7eb;
-    --danger: #ef4444;
-    --radius: 14px;
-  }
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-touch-callout: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  body {
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 32px 16px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    transition: background .3s, color .3s;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  input, textarea, .msg {
-    user-select: text;
-    -webkit-user-select: text;
-    -webkit-touch-callout: default;
-  }
-  body.dark {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --border: #334155;
-  }
-  .wrap { width: 100%; max-width: 680px; }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-  }
-  h1 { font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
-  .header-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .theme-btn, .lang-btn {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
-    height: 40px;
-    border-radius: 10px;
-    font-size: 13px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform .2s;
-    outline: none;
-    padding: 0 14px;
-    min-width: 70px;
-  }
-  .theme-btn:hover { transform: rotate(20deg); }
-  .lang-btn:hover { transform: scale(1.05); }
-  .card {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
-    margin-bottom: 20px;
-    border: 1px solid var(--border);
-  }
-  input[type="text"] {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 15px;
-    font-family: inherit;
-    background: transparent;
-    color: var(--text);
-    outline: none;
-    margin-bottom: 10px;
-    transition: border-color .2s;
-  }
-  input[type="text"]:focus { border-color: var(--accent); }
-  textarea {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 15px;
-    font-family: inherit;
-    resize: vertical;
-    min-height: 100px;
-    background: transparent;
-    color: var(--text);
-    outline: none;
-    transition: border-color .2s;
-  }
-  textarea:focus { border-color: var(--accent); }
-  .toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-  }
-  .counter { font-size: 13px; color: var(--muted); }
-  .counter.warn { color: var(--danger); }
-  button.primary {
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    padding: 11px 24px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .2s, transform .1s;
-    outline: none;
-  }
-  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
-  button.primary:active:not(:disabled) { transform: scale(.97); }
-  button.primary:disabled { opacity: .5; cursor: not-allowed; }
-  .status { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 18px; }
-  .status.error { color: var(--danger); }
-  .status.success { color: #16a34a; }
-  .list-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4px;
-  }
-  .list-header h2 { font-size: 16px; font-weight: 600; }
-  .refresh-btn {
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: color .2s, border-color .2s;
-    outline: none;
-  }
-  .refresh-btn:hover { color: var(--accent); border-color: var(--accent); }
-  .msg {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 15px;
-    line-height: 1.6;
-    animation: fadeIn .3s ease;
-  }
-  .msg:last-child { border-bottom: none; }
-  .msg .name {
-    font-weight: 600;
-    color: var(--accent);
-    margin-bottom: 4px;
-  }
-  .msg .body {
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .empty {
-    color: var(--muted);
-    font-size: 14px;
-    text-align: center;
-    padding: 40px 0;
-  }
-  .skeleton { padding: 14px 0; border-bottom: 1px solid var(--border); }
-  .skeleton div {
-    height: 14px;
-    background: var(--border);
-    border-radius: 6px;
-    margin-bottom: 8px;
-    animation: pulse 1.2s infinite;
-  }
-  .skeleton div:last-child { width: 60%; }
-  @keyframes pulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(80px);
-    background: var(--text);
-    color: var(--bg);
-    padding: 10px 20px;
-    border-radius: 10px;
-    font-size: 14px;
-    opacity: 0;
-    transition: all .3s;
-    pointer-events: none;
-    z-index: 99;
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+:root{
+  --bg:#f5f6fa;
+  --card:#fff;
+  --text:#1e1e2e;
+  --muted:#8888a0;
+  --accent:#6366f1;
+  --accent-2:#8b5cf6;
+  --border:#e8e8f0;
+  --danger:#ef4444;
+  --ok:#16a34a;
+  --r:16px;
+  --shadow:0 2px 8px rgba(0,0,0,.05),0 12px 32px rgba(0,0,0,.06);
+}
+body.dark{
+  --bg:#0b1020;
+  --card:#151b2e;
+  --text:#e6e9f2;
+  --muted:#8a93ad;
+  --border:#252d45;
+  --shadow:0 2px 8px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:28px 16px;
+  display:flex;
+  justify-content:center;
+  transition:background .3s,color .3s;
+}
+.wrap{width:100%;max-width:660px}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:22px;
+}
+h1{
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:-.5px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.actions{display:flex;gap:8px}
+.icon-btn{
+  height:42px;
+  padding:0 16px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text);
+  border-radius:12px;
+  font-size:14px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:22px;
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+}
+input[type=text],textarea{
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:transparent;
+  color:var(--text);
+  font:inherit;
+  font-size:15px;
+  padding:12px 14px;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+textarea{min-height:110px;resize:vertical;margin-top:10px}
+input[type=text]:focus,textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(99,102,241,.15);
+}
+.toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:14px;
+}
+.counter{font-size:13px;color:var(--muted)}
+.counter.warn{color:var(--danger)}
+.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;
+  border:none;
+  padding:11px 26px;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .1s,box-shadow .2s,opacity .2s;
+  box-shadow:0 4px 14px rgba(99,102,241,.35);
+}
+.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.45)}
+.primary:active:not(:disabled){transform:scale(.97)}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
+.status.error{color:var(--danger)}
+.status.success{color:var(--ok)}
+.list-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:8px;
+}
+.list-header h2{font-size:16px;font-weight:600}
+.refresh{
+  background:none;
+  border:1px solid var(--border);
+  color:var(--muted);
+  padding:6px 14px;
+  border-radius:9px;
+  font-size:13px;
+  cursor:pointer;
+  transition:all .2s;
+}
+.refresh:hover{color:var(--accent);border-color:var(--accent)}
+.msg{
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+  font-size:15px;
+  line-height:1.6;
+  animation:fade .3s ease;
+}
+.msg:last-child{border-bottom:none}
+.msg .name{font-weight:600;color:var(--accent);margin-bottom:4px}
+.msg .body{white-space:pre-wrap;word-break:break-word;color:var(--text)}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:44px 0}
+.skeleton{padding:14px 0;border-bottom:1px solid var(--border)}
+.skeleton div{
+  height:14px;
+  background:var(--border);
+  border-radius:6px;
+  margin-bottom:8px;
+  animation:pulse 1.2s infinite;
+}
+.skeleton div:last-child{width:60%}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.toast{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--text);
+  color:var(--bg);
+  padding:10px 22px;
+  border-radius:12px;
+  font-size:14px;
+  opacity:0;
+  transition:all .3s;
+  pointer-events:none;
+  z-index:99;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1 id="title">Message Board</h1>
-    <div class="header-actions">
-      <button class="lang-btn" id="langBtn" title="Switch language">中文</button>
-      <button class="theme-btn" id="themeBtn" title="Toggle theme">Dark</button>
+    <div class="actions">
+      <button class="icon-btn" id="langBtn" title="Switch language">中</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">Dark</button>
     </div>
   </header>
 
@@ -234,7 +199,7 @@
   <div class="card">
     <div class="list-header">
       <h2 id="listTitle">All Messages</h2>
-      <button class="refresh-btn" id="refresh">Refresh</button>
+      <button class="refresh" id="refresh">Refresh</button>
     </div>
     <div id="list"></div>
   </div>
@@ -242,235 +207,204 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const WORKER_URL = 'https://fengpwner.mwfol.dpdns.org';
-const MAX = 500;
+const WORKER_URL='https://fengpwner.mwfol.dpdns.org';
+const MAX=500;
 
-const I18N = {
-  en: {
-    title: 'Message Board',
-    themeDark: 'Dark',
-    themeLight: 'Light',
-    themeTooltip: 'Toggle theme',
-    langBtn: '中文',
-    namePlaceholder: 'Your name (optional)',
-    contentPlaceholder: 'Write something...',
-    submit: 'Submit',
-    listTitle: 'All Messages',
-    refresh: 'Refresh',
-    anonymous: 'Anonymous',
-    empty: 'No messages yet. Be the first to write one.',
-    loadingFailed: 'Failed to load: ',
-    contentRequired: 'Message content cannot be empty.',
-    submitting: 'Submitting...',
-    submitSuccess: 'Submitted successfully.',
-    toastPublished: 'Message posted',
-    submitFailed: 'Submission failed: ',
-    langChanged: 'Language switched to English'
+const I18N={
+  en:{
+    title:'Message Board',
+    langBtn:'中',
+    themeDark:'Dark',
+    themeLight:'Light',
+    namePh:'Your name (optional)',
+    contentPh:'Write something...',
+    submit:'Submit',
+    listTitle:'All Messages',
+    refresh:'Refresh',
+    anonymous:'Anonymous',
+    empty:'No messages yet. Be the first to write one.',
+    loadingFailed:'Failed to load: ',
+    contentRequired:'Message content cannot be empty.',
+    submitting:'Submitting...',
+    submitSuccess:'Submitted successfully.',
+    toastPublished:'Message posted',
+    submitFailed:'Submission failed: ',
+    langChanged:'Switched to English'
   },
-  zh: {
-    title: '留言板',
-    themeDark: '深色',
-    themeLight: '浅色',
-    themeTooltip: '切换主题',
-    langBtn: 'EN',
-    namePlaceholder: '你的名字（可选）',
-    contentPlaceholder: '写点什么……',
-    submit: '提交留言',
-    listTitle: '全部留言',
-    refresh: '刷新',
-    anonymous: '匿名',
-    empty: '还没有留言，来写第一条吧。',
-    loadingFailed: '加载失败：',
-    contentRequired: '留言内容不能为空。',
-    submitting: '提交中……',
-    submitSuccess: '提交成功。',
-    toastPublished: '留言已发布',
-    submitFailed: '提交失败：',
-    langChanged: '语言已切换为中文'
+  zh:{
+    title:'留言板',
+    langBtn:'EN',
+    themeDark:'深色',
+    themeLight:'浅色',
+    namePh:'你的名字（可选）',
+    contentPh:'写点什么……',
+    submit:'提交留言',
+    listTitle:'全部留言',
+    refresh:'刷新',
+    anonymous:'匿名',
+    empty:'还没有留言，来写第一条吧。',
+    loadingFailed:'加载失败：',
+    contentRequired:'留言内容不能为空。',
+    submitting:'提交中……',
+    submitSuccess:'提交成功。',
+    toastPublished:'留言已发布',
+    submitFailed:'提交失败：',
+    langChanged:'已切换为中文'
   }
 };
 
-let currentLang = 'en';
+let currentLang='en';
+const t=k=>(I18N[currentLang]&&I18N[currentLang][k])||k;
 
-function t(key) {
-  return (I18N[currentLang] && I18N[currentLang][key]) || key;
-}
+const $=id=>document.getElementById(id);
+const listEl=$('list'),statusEl=$('status'),submitBtn=$('submit'),
+      contentEl=$('content'),nameEl=$('name'),counterEl=$('counter'),
+      refreshBtn=$('refresh'),themeBtn=$('themeBtn'),toastEl=$('toast'),
+      titleEl=$('title'),listTitleEl=$('listTitle'),langBtn=$('langBtn');
 
-const listEl = document.getElementById('list');
-const statusEl = document.getElementById('status');
-const submitBtn = document.getElementById('submit');
-const contentEl = document.getElementById('content');
-const nameEl = document.getElementById('name');
-const counterEl = document.getElementById('counter');
-const refreshBtn = document.getElementById('refresh');
-const themeBtn = document.getElementById('themeBtn');
-const toastEl = document.getElementById('toast');
-const titleEl = document.getElementById('title');
-const listTitleEl = document.getElementById('listTitle');
-const langBtn = document.getElementById('langBtn');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function showToast(msg) {
-  toastEl.textContent = msg;
+function showToast(msg){
+  toastEl.textContent=msg;
   toastEl.classList.add('show');
-  setTimeout(() => toastEl.classList.remove('show'), 2200);
+  setTimeout(()=>toastEl.classList.remove('show'),2200);
 }
 
-function setStatus(msg, type) {
-  statusEl.textContent = msg;
-  statusEl.className = 'status' + (type ? ' ' + type : '');
+function setStatus(msg,type){
+  statusEl.textContent=msg;
+  statusEl.className='status'+(type?' '+type:'');
 }
 
-function renderSkeleton() {
-  listEl.innerHTML = Array(3).fill('<div class="skeleton"><div></div><div></div></div>').join('');
+function renderSkeleton(){
+  listEl.innerHTML=Array(3).fill('<div class="skeleton"><div></div><div></div></div>').join('');
 }
 
-function applyLanguage(lang) {
-  currentLang = lang;
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  titleEl.textContent = t('title');
-  listTitleEl.textContent = t('listTitle');
-  submitBtn.textContent = t('submit');
-  refreshBtn.textContent = t('refresh');
-  langBtn.textContent = t('langBtn');
-  nameEl.placeholder = t('namePlaceholder');
-  contentEl.placeholder = t('contentPlaceholder');
-  updateThemeButtonText();
+function updateThemeBtn(){
+  themeBtn.textContent=document.body.classList.contains('dark')?t('themeLight'):t('themeDark');
+}
+
+function applyLanguage(lang){
+  currentLang=lang;
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+  titleEl.textContent=t('title');
+  listTitleEl.textContent=t('listTitle');
+  submitBtn.textContent=t('submit');
+  refreshBtn.textContent=t('refresh');
+  langBtn.textContent=t('langBtn');
+  nameEl.placeholder=t('namePh');
+  contentEl.placeholder=t('contentPh');
+  updateThemeBtn();
   loadMessages();
-  localStorage.setItem('lang', lang);
+  localStorage.setItem('lang',lang);
 }
 
-function parseLine(line) {
-  const idx = line.indexOf('|');
-  if (idx > -1) {
-    const name = line.slice(0, idx).trim();
-    const body = line.slice(idx + 1).trim();
-    return { name: name || t('anonymous'), body };
+function parseLine(line){
+  const i=line.indexOf('|');
+  if(i>-1){
+    return {name:line.slice(0,i).trim()||t('anonymous'),body:line.slice(i+1).trim()};
   }
-  return { name: t('anonymous'), body: line.trim() };
+  return {name:t('anonymous'),body:line.trim()};
 }
 
-async function loadMessages() {
+async function loadMessages(){
   renderSkeleton();
-  try {
-    const res = await fetch(WORKER_URL + '/messages', { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const text = await res.text();
-    const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
-    if (!lines.length) {
-      listEl.innerHTML = `<div class="empty">${t('empty')}</div>`;
+  try{
+    const res=await fetch(WORKER_URL+'/messages',{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const text=await res.text();
+    const lines=text.split(/\r?\n/).filter(l=>l.trim()!=='');
+    if(!lines.length){
+      listEl.innerHTML=`<div class="empty">${t('empty')}</div>`;
       return;
     }
-    listEl.innerHTML = lines.slice().reverse().map(l => {
-      const m = parseLine(l);
-      return `<div class="msg"><div class="name">${escapeHtml(m.name)}</div><div class="body">${escapeHtml(m.body)}</div></div>`;
+    listEl.innerHTML=lines.slice().reverse().map(l=>{
+      const m=parseLine(l);
+      return `<div class="msg"><div class="name">${esc(m.name)}</div><div class="body">${esc(m.body)}</div></div>`;
     }).join('');
-  } catch (e) {
-    listEl.innerHTML = `<div class="empty">${t('loadingFailed')}${escapeHtml(e.message)}</div>`;
+  }catch(e){
+    listEl.innerHTML=`<div class="empty">${t('loadingFailed')}${esc(e.message)}</div>`;
   }
 }
 
-async function submitMessage() {
-  const name = nameEl.value.trim();
-  const content = contentEl.value.trim();
-  if (!content) {
-    setStatus(t('contentRequired'), 'error');
-    return;
-  }
-  const safeName = name.replace(/[|\r\n]/g, ' ');
-  const safeContent = content.replace(/\r?\n/g, ' ');
-  const line = safeName + '|' + safeContent;
-  submitBtn.disabled = true;
+async function submitMessage(){
+  const name=nameEl.value.trim();
+  const content=contentEl.value.trim();
+  if(!content){setStatus(t('contentRequired'),'error');return;}
+  const line=name.replace(/[|\r\n]/g,' ')+'|'+content.replace(/\r?\n/g,' ');
+  submitBtn.disabled=true;
   setStatus(t('submitting'));
-  try {
-    const res = await fetch(WORKER_URL + '/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ line })
+  try{
+    const res=await fetch(WORKER_URL+'/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({line})
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    contentEl.value = '';
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    contentEl.value='';
     updateCounter();
-    setStatus(t('submitSuccess'), 'success');
+    setStatus(t('submitSuccess'),'success');
     showToast(t('toastPublished'));
     await loadMessages();
-  } catch (e) {
-    setStatus(t('submitFailed') + e.message, 'error');
-  } finally {
-    submitBtn.disabled = false;
-    setTimeout(() => setStatus(''), 3000);
+  }catch(e){
+    setStatus(t('submitFailed')+e.message,'error');
+  }finally{
+    submitBtn.disabled=false;
+    setTimeout(()=>setStatus(''),3000);
   }
 }
 
-function updateCounter() {
-  const len = contentEl.value.length;
-  counterEl.textContent = len + ' / ' + MAX;
-  counterEl.classList.toggle('warn', len >= MAX);
+function updateCounter(){
+  const len=contentEl.value.length;
+  counterEl.textContent=len+' / '+MAX;
+  counterEl.classList.toggle('warn',len>=MAX);
 }
 
-function updateThemeButtonText() {
-  const isDark = document.body.classList.contains('dark');
-  themeBtn.textContent = isDark ? t('themeLight') : t('themeDark');
-  themeBtn.title = t('themeTooltip');
+function initTheme(){
+  document.body.classList.toggle('dark',localStorage.getItem('theme')==='dark');
 }
 
-function initTheme() {
-  const saved = localStorage.getItem('theme');
-  if (saved === 'dark') {
-    document.body.classList.add('dark');
-  } else {
-    document.body.classList.remove('dark');
-  }
-  updateThemeButtonText();
-}
-
-themeBtn.addEventListener('click', () => {
-  document.body.classList.toggle('dark');
-  const isDark = document.body.classList.contains('dark');
-  localStorage.setItem('theme', isDark ? 'dark' : 'light');
-  updateThemeButtonText();
+themeBtn.addEventListener('click',()=>{
+  const dark=document.body.classList.toggle('dark');
+  localStorage.setItem('theme',dark?'dark':'light');
+  updateThemeBtn();
 });
 
-langBtn.addEventListener('click', () => {
-  const next = currentLang === 'en' ? 'zh' : 'en';
+langBtn.addEventListener('click',()=>{
+  const next=currentLang==='en'?'zh':'en';
   applyLanguage(next);
   showToast(t('langChanged'));
 });
 
-document.addEventListener('selectstart', e => {
-  if (e.target.closest('input, textarea, .msg')) return;
+document.addEventListener('selectstart',e=>{
+  if(e.target.closest('input,textarea,.msg'))return;
   e.preventDefault();
 });
 
-document.addEventListener('copy', e => {
-  const sel = window.getSelection();
-  if (!sel.rangeCount) { e.preventDefault(); return; }
-  const node = sel.getRangeAt(0).commonAncestorContainer;
-  const el = node.nodeType === 1 ? node : node.parentElement;
-  if (!el || !el.closest('input, textarea, .msg')) e.preventDefault();
+document.addEventListener('copy',e=>{
+  const sel=window.getSelection();
+  if(!sel.rangeCount){e.preventDefault();return;}
+  const node=sel.getRangeAt(0).commonAncestorContainer;
+  const el=node.nodeType===1?node:node.parentElement;
+  if(!el||!el.closest('input,textarea,.msg'))e.preventDefault();
 });
 
-document.addEventListener('contextmenu', e => {
-  if (e.target.closest('input, textarea, .msg')) return;
+document.addEventListener('contextmenu',e=>{
+  if(e.target.closest('input,textarea,.msg'))return;
   e.preventDefault();
 });
 
-contentEl.addEventListener('input', updateCounter);
-contentEl.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submitMessage();
+contentEl.addEventListener('input',updateCounter);
+contentEl.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter')submitMessage();
 });
-submitBtn.addEventListener('click', submitMessage);
-refreshBtn.addEventListener('click', loadMessages);
+submitBtn.addEventListener('click',submitMessage);
+refreshBtn.addEventListener('click',loadMessages);
 
-(function init() {
-  const savedLang = localStorage.getItem('lang');
-  const initialLang = (savedLang === 'zh' || savedLang === 'en') ? savedLang : 'en';
-  currentLang = initialLang;
+(function init(){
+  const saved=localStorage.getItem('lang');
+  currentLang=(saved==='zh'||saved==='en')?saved:'en';
   initTheme();
-  applyLanguage(initialLang);
+  applyLanguage(currentLang);
   updateCounter();
 })();
 </script>
