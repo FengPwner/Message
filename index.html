@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>留言板</title>
+<title>Message Board</title>
 <style>
   :root {
     --bg: #f0f2f5;
@@ -56,19 +56,27 @@
     margin-bottom: 24px;
   }
   h1 { font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
-  .theme-btn {
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .theme-btn, .lang-btn {
     background: var(--card);
     border: 1px solid var(--border);
     color: var(--text);
-    width: 60px; height: 40px;
+    height: 40px;
     border-radius: 10px;
     font-size: 13px;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: transform .2s;
     outline: none;
+    padding: 0 14px;
+    min-width: 70px;
   }
   .theme-btn:hover { transform: rotate(20deg); }
+  .lang-btn:hover { transform: scale(1.05); }
   .card {
     background: var(--card);
     border-radius: var(--radius);
@@ -206,24 +214,27 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>留言板</h1>
-    <button class="theme-btn" id="themeBtn" title="切换主题">深色</button>
+    <h1 id="title">Message Board</h1>
+    <div class="header-actions">
+      <button class="lang-btn" id="langBtn" title="Switch language">中文</button>
+      <button class="theme-btn" id="themeBtn" title="Toggle theme">Dark</button>
+    </div>
   </header>
 
   <div class="card">
-    <input type="text" id="name" maxlength="30" placeholder="你的名字（可选）">
-    <textarea id="content" maxlength="500" placeholder="写点什么……"></textarea>
+    <input type="text" id="name" maxlength="30" placeholder="Your name (optional)">
+    <textarea id="content" maxlength="500" placeholder="Write something..."></textarea>
     <div class="toolbar">
       <span class="counter" id="counter">0 / 500</span>
-      <button class="primary" id="submit">提交留言</button>
+      <button class="primary" id="submit">Submit</button>
     </div>
     <div class="status" id="status"></div>
   </div>
 
   <div class="card">
     <div class="list-header">
-      <h2>全部留言</h2>
-      <button class="refresh-btn" id="refresh">刷新</button>
+      <h2 id="listTitle">All Messages</h2>
+      <button class="refresh-btn" id="refresh">Refresh</button>
     </div>
     <div id="list"></div>
   </div>
@@ -234,6 +245,57 @@
 const WORKER_URL = 'https://fengpwner.mwfol.dpdns.org';
 const MAX = 500;
 
+const I18N = {
+  en: {
+    title: 'Message Board',
+    themeDark: 'Dark',
+    themeLight: 'Light',
+    themeTooltip: 'Toggle theme',
+    langBtn: '中文',
+    namePlaceholder: 'Your name (optional)',
+    contentPlaceholder: 'Write something...',
+    submit: 'Submit',
+    listTitle: 'All Messages',
+    refresh: 'Refresh',
+    anonymous: 'Anonymous',
+    empty: 'No messages yet. Be the first to write one.',
+    loadingFailed: 'Failed to load: ',
+    contentRequired: 'Message content cannot be empty.',
+    submitting: 'Submitting...',
+    submitSuccess: 'Submitted successfully.',
+    toastPublished: 'Message posted',
+    submitFailed: 'Submission failed: ',
+    langChanged: 'Language switched to English'
+  },
+  zh: {
+    title: '留言板',
+    themeDark: '深色',
+    themeLight: '浅色',
+    themeTooltip: '切换主题',
+    langBtn: 'EN',
+    namePlaceholder: '你的名字（可选）',
+    contentPlaceholder: '写点什么……',
+    submit: '提交留言',
+    listTitle: '全部留言',
+    refresh: '刷新',
+    anonymous: '匿名',
+    empty: '还没有留言，来写第一条吧。',
+    loadingFailed: '加载失败：',
+    contentRequired: '留言内容不能为空。',
+    submitting: '提交中……',
+    submitSuccess: '提交成功。',
+    toastPublished: '留言已发布',
+    submitFailed: '提交失败：',
+    langChanged: '语言已切换为中文'
+  }
+};
+
+let currentLang = 'en';
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || key;
+}
+
 const listEl = document.getElementById('list');
 const statusEl = document.getElementById('status');
 const submitBtn = document.getElementById('submit');
@@ -243,6 +305,9 @@ const counterEl = document.getElementById('counter');
 const refreshBtn = document.getElementById('refresh');
 const themeBtn = document.getElementById('themeBtn');
 const toastEl = document.getElementById('toast');
+const titleEl = document.getElementById('title');
+const listTitleEl = document.getElementById('listTitle');
+const langBtn = document.getElementById('langBtn');
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -263,14 +328,29 @@ function renderSkeleton() {
   listEl.innerHTML = Array(3).fill('<div class="skeleton"><div></div><div></div></div>').join('');
 }
 
+function applyLanguage(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  titleEl.textContent = t('title');
+  listTitleEl.textContent = t('listTitle');
+  submitBtn.textContent = t('submit');
+  refreshBtn.textContent = t('refresh');
+  langBtn.textContent = t('langBtn');
+  nameEl.placeholder = t('namePlaceholder');
+  contentEl.placeholder = t('contentPlaceholder');
+  updateThemeButtonText();
+  loadMessages();
+  localStorage.setItem('lang', lang);
+}
+
 function parseLine(line) {
   const idx = line.indexOf('|');
   if (idx > -1) {
     const name = line.slice(0, idx).trim();
     const body = line.slice(idx + 1).trim();
-    return { name: name || '匿名', body };
+    return { name: name || t('anonymous'), body };
   }
-  return { name: '匿名', body: line.trim() };
+  return { name: t('anonymous'), body: line.trim() };
 }
 
 async function loadMessages() {
@@ -281,7 +361,7 @@ async function loadMessages() {
     const text = await res.text();
     const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
     if (!lines.length) {
-      listEl.innerHTML = '<div class="empty">还没有留言，来写第一条吧。</div>';
+      listEl.innerHTML = `<div class="empty">${t('empty')}</div>`;
       return;
     }
     listEl.innerHTML = lines.slice().reverse().map(l => {
@@ -289,22 +369,22 @@ async function loadMessages() {
       return `<div class="msg"><div class="name">${escapeHtml(m.name)}</div><div class="body">${escapeHtml(m.body)}</div></div>`;
     }).join('');
   } catch (e) {
-    listEl.innerHTML = '<div class="empty">加载失败：' + escapeHtml(e.message) + '</div>';
+    listEl.innerHTML = `<div class="empty">${t('loadingFailed')}${escapeHtml(e.message)}</div>`;
   }
 }
 
 async function submitMessage() {
   const name = nameEl.value.trim();
   const content = contentEl.value.trim();
-  if (!content) { setStatus('留言内容不能为空。', 'error'); return; }
-
+  if (!content) {
+    setStatus(t('contentRequired'), 'error');
+    return;
+  }
   const safeName = name.replace(/[|\r\n]/g, ' ');
   const safeContent = content.replace(/\r?\n/g, ' ');
   const line = safeName + '|' + safeContent;
-
   submitBtn.disabled = true;
-  setStatus('提交中……');
-
+  setStatus(t('submitting'));
   try {
     const res = await fetch(WORKER_URL + '/messages', {
       method: 'POST',
@@ -314,11 +394,11 @@ async function submitMessage() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     contentEl.value = '';
     updateCounter();
-    setStatus('提交成功。', 'success');
-    showToast('留言已发布');
+    setStatus(t('submitSuccess'), 'success');
+    showToast(t('toastPublished'));
     await loadMessages();
   } catch (e) {
-    setStatus('提交失败：' + e.message, 'error');
+    setStatus(t('submitFailed') + e.message, 'error');
   } finally {
     submitBtn.disabled = false;
     setTimeout(() => setStatus(''), 3000);
@@ -331,22 +411,33 @@ function updateCounter() {
   counterEl.classList.toggle('warn', len >= MAX);
 }
 
+function updateThemeButtonText() {
+  const isDark = document.body.classList.contains('dark');
+  themeBtn.textContent = isDark ? t('themeLight') : t('themeDark');
+  themeBtn.title = t('themeTooltip');
+}
+
 function initTheme() {
   const saved = localStorage.getItem('theme');
   if (saved === 'dark') {
     document.body.classList.add('dark');
-    themeBtn.textContent = '浅色';
   } else {
     document.body.classList.remove('dark');
-    themeBtn.textContent = '深色';
   }
+  updateThemeButtonText();
 }
 
 themeBtn.addEventListener('click', () => {
   document.body.classList.toggle('dark');
   const isDark = document.body.classList.contains('dark');
-  themeBtn.textContent = isDark ? '浅色' : '深色';
   localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  updateThemeButtonText();
+});
+
+langBtn.addEventListener('click', () => {
+  const next = currentLang === 'en' ? 'zh' : 'en';
+  applyLanguage(next);
+  showToast(t('langChanged'));
 });
 
 document.addEventListener('selectstart', e => {
@@ -374,9 +465,14 @@ contentEl.addEventListener('keydown', e => {
 submitBtn.addEventListener('click', submitMessage);
 refreshBtn.addEventListener('click', loadMessages);
 
-initTheme();
-updateCounter();
-loadMessages();
+(function init() {
+  const savedLang = localStorage.getItem('lang');
+  const initialLang = (savedLang === 'zh' || savedLang === 'en') ? savedLang : 'en';
+  currentLang = initialLang;
+  initTheme();
+  applyLanguage(initialLang);
+  updateCounter();
+})();
 </script>
 </body>
 </html>
